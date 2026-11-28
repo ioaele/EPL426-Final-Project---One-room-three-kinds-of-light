@@ -66,7 +66,7 @@ EPL426 — Computer Graphics
 ├── benchmarks/
 │   ├── check_chapter1.py      # (Eleni) the 3 "It works when" checks of Chapter 1
 │   ├── benchmark_bvh.py       # (Eleni) cost of a ray from 2000 to 500000 triangles (report measurement 1)
-│   └── benchmark_radiosity.py # (Katerina)
+│   └── benchmark_radiosity.py # (Katerina) measures how patch size, form-factor method and progressive shots affect radiosity accuracy and running time.
 │
 ├── pytest.ini                 # pytest settings
 │
@@ -165,7 +165,7 @@ My tests files in the *tests* folder: test_radiosity.py
 My benchmark in the *benchmarks* folders: benchmarks_radiosity.py
 
 **What they do**
-My module calculates the light that bounces between diffuse surfaces in the scene. Radiosity splits the diffuse surface into small triagles called 'patches' and each patch can receive light, reflect a part of it and send light to other patches. This creates the bounced light that a normal ray tracer doesn't calculate. If the scene has mirrors and glass, they remain in the scene and can block light between the patches but are not turned into patches, because radiosity can't handle specular reflection or refractor.
+My module calculates the light that bounces between diffuse surfaces in the scene. Radiosity splits the diffuse surface into small triangles called 'patches' and each patch can receive light, reflect a part of it and send light to other patches. This creates the bounced light that a normal ray tracer doesn't calculate. If the scene has mirrors and glass, they remain in the scene and can block light between the patches but are not turned into patches, because radiosity can't handle specular reflection or refractor.
 
 **Function description**
 
@@ -176,7 +176,6 @@ My module calculates the light that bounces between diffuse surfaces in the scen
 - compute_visibility(): Checks whether light can travel between two patches without being blocked.
 - compute_form_factor_disc(): Calculates the form factor between two patches using the small-disc formula.
 - compute_form_factor_rays(): Estimates form factors by shooting random rays from one patch and counting witch patches they hit.
-- ray_triangle_intersect(): Finds the distance where a ray hits a triangle.
 - solve_radiocity_full_matrix(): Solves radiosity using the full form factor matrix.
 - shoot_patch_light(): Sends the unshot light of one patch to all the other patches.
 - solve_radiosity_progressive(): repeatedly chooses the patch with the most unshot light ans sends the patches light to the others.
@@ -190,3 +189,8 @@ My module calculates the light that bounces between diffuse surfaces in the scen
 Run them with: *py -m pytest tests/test_radiosity.py -v*
 
 *Furnace test*: The Furnace scene ia a closed box where every surface emits *E=1* and reflects *0.5*. Because every patch sees only the inside of the box the form factors of each patch add up to 1. The radiosity equation equals to => *B=1+0.5B* and the expected result equals to *B=2*.
+
+**Benchmark**
+Run them with: *py benchmarks/benchmark_radiosity.py*
+
+The benchmark measures how patch size, the form-factor method and the number of progressive shots affect the radiosity result. It creates a closed box, splits its surfaces into patches, calculates the form factors and solves the radiosity. It measures the number of patches, the time for the form factors and solver, and the error from the expected furnace value *B=2*. It also saves a plot in *output/benchmark_radiosity.png*.
