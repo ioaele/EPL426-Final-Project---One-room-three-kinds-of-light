@@ -2,6 +2,7 @@
 Measures how radiosity changes with patch size,form factor method and shots
 '''
 import time
+import os
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -128,7 +129,7 @@ def calculate_disc_form_factors(patch_vertices,centres,areas,normals):
   return form_factors
 
 #Calculates the form-factor matrix using ray shooting.
-def calculate_disc_form_factors(patch_vertices,normals,ray_count,nearest_hit,triangle_to_patch):
+def calculate_ray_form_factors(patch_vertices,normals,ray_count,nearest_hit,triangle_to_patch):
   #Number of patches.
   patch_count=len(patch_vertices)
 
@@ -141,3 +142,106 @@ def calculate_disc_form_factors(patch_vertices,normals,ray_count,nearest_hit,tri
 
   #Return the form-factor matrix.
   return form_factors
+
+#Runs one radiosity benchmark.
+def run_benchmark(patch_size,form_factor_method,shots,ray_count=64):
+  #Create the box triangles.
+  triangles=create_box_triangles()
+
+  #Every triangle is diffuse and becomes patches.
+  material_ids=np.zeros(len(triangles),dtype=np.int64)
+  patch_mask=np.ones(len(triangles),dtype=bool)
+
+  #Split the triangles into patches.
+  patch_vertices,patch_material_ids,source_triangle_ids=create_patches(triangles,material_ids,patch_mask,patch_size)
+
+  #Calculate the patch properties.
+  centres,areas,normals=compute_patch_properties(patch_vertices)
+
+  #Number of patches.
+  patch_count=len(centres)
+
+  #Every patch emits light.
+  emissions=np.ones((patch_count,3))
+
+  #Every patch reflects half of the incoming light.
+  reflectances=np.full((patch_count,3),0.5)
+
+  #Start timing the form factors.
+  start_time=time.perf_counter()
+
+  #Calculate the form factors.
+  if form_factor_method=="disc":
+    form_factors=calculate_disc_form_factors(patch_vertices,centres,areas,normals)
+  else:
+    #The ray method needs the renderer's nearest-hit adapter.
+    raise ValueError("The ray method needs nearest_hit and triangle_to_patch")
+
+  #Calculate the form-factor time.
+  form_factor_time=time.perf_counter()-start_time
+
+  #Start timing the solver.
+  solver_start_time=time.perf_counter()
+
+  #Solve radiosity with the full matrix.
+  radiosity=solve_radiosity_full_matrix(emissions,reflectances,areas,form_factors)
+
+  #Calculate the solver time.
+  solver_time=time.perf_counter()-solver_start_time
+
+  #Find the error from the exact furnace answer.
+  error=np.mean(np.abs(radiosity-2.0))
+
+  #Return the benchmark result.
+  return {
+    "patch_size":patch_size,
+    "form_factor_method":form_factor_method,
+    "shots":shots,
+    "patch_count":patch_count,
+    "form_factor_time":form_factor_time,
+    "solver_time":solver_time,
+    "error":error
+  }
+
+#Runs all benchmarks and saves a plot.
+def benchmark_radiosity():
+  #Patch sizes to test.
+  patch_sizes=[0.5,0.25,0.125]
+
+  #Store the results.
+  results=[]
+
+  #Test every patch size.
+  for patch_size in patch_sizes:
+    result=run_benchmark(patch_size,"disc",shots=0)
+    results.append(result)
+
+    #Print the result.
+    print(
+      f"patch_size={patch_size}, "
+      f"patches={result['patch_count']}, "
+      f"form_factors={result['form_factor_time']:.3f}s, "
+      f"solver={result['solver_time']:.3f}s, "
+      f"error={result['error']:.4f}"
+    )
+
+  #Get the patch counts and errors.
+  patch_counts=[result["patch_count"] for result in results]
+  errors=[result["error"] for result in results]
+
+  #Create a plot of error against patch count.
+  plt.figure()
+  plt.plot(patch_counts,errors,marker="o")
+  plt.xlabel("Number of patches")
+  plt.ylabel("Mean absolute error from 2")
+  plt.title("Radiosity accuracy against patch count")
+  plt.grid(True)
+  plt.savefig("output/benchmark_radiosity.png",dpi=150)
+  plt.close()
+
+  #Return the results.
+  return results
+
+#Run the benchmark when this file is executed.
+if __name__=="__main__":
+  benchmark_radiosity()
