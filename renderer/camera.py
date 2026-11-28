@@ -10,9 +10,10 @@ Conventions used here
     image is given as continuous coordinates (x, y); the pixel centre is
     (i + 0.5, j + 0.5).
 
-The scene files use the Assignment 2 camera: vrp is the COP (eye),
-vpn the viewing direction, vuv the up vector, and window is
-[umin, vmin, umax, vmax] at distance d. Checked against cornell.json.
+The scene files use the Assignment 2 camera: vrp is the centre of the window
+on the view plane, vpn the viewing direction, vuv the up vector, and window is
+[umin, vmin, umax, vmax]. The COP (eye) is at distance d behind the view plane,
+at vrp - d * vpn. Checked against cornell.json and reference/whitted.png.
 """
 import math
 
@@ -62,21 +63,25 @@ def load_camera(desc, width, height):
 
     width, height: image size in pixels (needed when the window comes from fov).
     """
-    # Assignment 2 camera: vrp = COP (eye), vpn = viewing direction n,
-    # vuv = view-up vector, window = [umin, vmin, umax, vmax] at distance d.
-    cop = np.asarray(_get(desc, "vrp", "cop", "eye", "position", "from"), dtype=np.float64)
-
-    if any(k in desc for k in ("lookat", "look_at", "target", "to")):
-        fwd = _unit(np.asarray(_get(desc, "lookat", "look_at", "target", "to"), float) - cop)
-    else:
-        # In cornell.json vpn = (0,0,-1) points from the camera INTO the room.
+    # Assignment 2 camera: vrp = centre of the window on the view plane, vpn = viewing
+    # direction n, vuv = view-up vector, window = [umin, vmin, umax, vmax].
+    # The COP (eye) is at distance d BEHIND the view plane: COP = vrp - d * n.
+    # (Checked against reference/whitted.png: with COP = vrp the image is framed wrongly.)
+    d = float(_get(desc, "d", "distance", default=1.0))
+    if "vrp" in desc:
         fwd = _unit(_get(desc, "vpn", "n", "direction", "dir"))
+        cop = np.asarray(desc["vrp"], dtype=np.float64) - d * fwd
+    else:
+        cop = np.asarray(_get(desc, "cop", "eye", "position", "from"), dtype=np.float64)
+        if any(k in desc for k in ("lookat", "look_at", "target", "to")):
+            fwd = _unit(np.asarray(_get(desc, "lookat", "look_at", "target", "to"), float) - cop)
+        else:
+            fwd = _unit(_get(desc, "vpn", "n", "direction", "dir"))
 
     up = np.asarray(_get(desc, "vuv", "up", "vup", default=[0.0, 1.0, 0.0]), dtype=np.float64)
     u = _unit(np.cross(fwd, up))
     v = np.cross(u, fwd)
 
-    d = float(_get(desc, "d", "distance", default=1.0))
     if "window" in desc:
         umin, vmin, umax, vmax = map(float, desc["window"])
     else:

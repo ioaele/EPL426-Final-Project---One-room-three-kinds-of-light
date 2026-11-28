@@ -119,7 +119,8 @@ CORNELL_CAMERA = {"projection": "perspective", "vrp": [0, 2.75, 6.6], "vpn": [0,
 def test_cornell_camera_from_assignment2_format():
     cam = C.load_camera(CORNELL_CAMERA, 320, 320)
     o, d = C.generate_pixel_ray(cam, 160.0, 160.0, 320, 320)
-    assert np.allclose(o, [0, 2.75, 6.6]) and np.allclose(d, [0, 0, -1])
+    # the eye is d = 1 behind the view plane through vrp: vrp - d * vpn = (0, 2.75, 7.6)
+    assert np.allclose(o, [0, 2.75, 7.6]) and np.allclose(d, [0, 0, -1])
     _, d_tl = C.generate_pixel_ray(cam, 0.0, 0.0, 320, 320)  
     assert np.allclose(d_tl, np.array([-0.37, 0.37, -1.0]) / np.linalg.norm([-0.37, 0.37, -1.0]))
     assert cam[C.NEAR] == 0.1 and cam[C.FOCUS] == 9.0
