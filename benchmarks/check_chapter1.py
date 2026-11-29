@@ -84,7 +84,7 @@ def check_2():
     median_tree=build_bvh_median(v0,v1,v2)
     sah_tree=build_bvh_sah(v0,v1,v2)
 
-    #the first call of a numba function compiles it, so we call each one once before timing it
+    #the first call of a numba function compiles it so we call each one once before timing it
     brute_force_nearest_hits_batch(O[:10],D[:10],v0,v1,v2,1e-4,np.inf)
     bvh_nearest_hits_batch(O[:10],D[:10],v0,v1,v2,1e-4,np.inf,*sah_tree)
 
