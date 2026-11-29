@@ -41,6 +41,7 @@ EPL426 — Computer Graphics
 │   ├── bvh_median.py          # (Eleni) BVH build, median split
 │   ├── bvh_sah.py             # (Eleni) BVH build, surface area heuristic
 │   ├── bvh_walk.py            # (Eleni) BVH walk: nearest hit, any hit (one ray or many rays - batch)
+│   ├── final.py               # (Eleni) the final frame: radiosity for the bounced light + ray tracing
 │   └── radiosity.py            # (Katerina) splits surfaces into patches,calculates light transfer between them,finds their final colours.
 │
 ├── tools/
@@ -49,6 +50,7 @@ EPL426 — Computer Graphics
 ├── tests/
 │   ├── test_intersections.py  # (Eleni) ray-triangle, ray-box and brute-force tests
 │   ├── test_bvh.py            # (Eleni) BVH build and BVH against brute force (median and SAH)
+│   ├── test_final.py          # (Eleni) final frame: bounced light, patch room, patch_id order, small image
 │   └── test_radiosity.py        # (Katerina) checks that the radiosity functions are calculated correctly.
 │
 ├── benchmarks/
@@ -58,10 +60,6 @@ EPL426 — Computer Graphics
 │
 ├── pytest.ini                 # pytest settings
 │
-├── output/
-│
-└── report/
-    └── figures/
 ```
 
 ## Installation (only once)
@@ -115,7 +113,7 @@ py tools/compare_images.py project-files/reference/whitted.png project-files/ref
 
 ## Eleni part
 
-**My files:** in the renderer folder: intersections.py, bvh_median.py, bvh_sah.py and bvh_walk.py. In the tools folder: generate_terrain.py. My tests in the tests folder: test_intersections.py and test_bvh.py. In the benchmarks folder: check_chapter1.py and benchmark_bvh.py. I also made pytest.ini (so the tests can find the renderer and tools folders), the terrain file project-files/scenes/terrain.obj and our room project-files/scenes/my_scene.json.
+**My files:** in the renderer folder: intersections.py, bvh_median.py, bvh_sah.py and bvh_walk.py. In the tools folder: generate_terrain.py. My tests in the tests folder: test_intersections.py and test_bvh.py. In the benchmarks folder: check_chapter1.py and benchmark_bvh.py. For the final frame: renderer/final.py, tests/test_final.py, run_final and the "final" line of MODES in render.py, and one line in Elisavet's prepare_scene in raytracer.py (so patch_id follows the triangles). I also made pytest.ini (so the tests can find the renderer and tools folders), the terrain file project-files/scenes/terrain.obj and our room project-files/scenes/my_scene.json.
 
 **What they do:**
 - intersections.py: tests if a ray hits a triangle or a box, and the brute force (tests the ray against every triangle)
@@ -125,10 +123,23 @@ py tools/compare_images.py project-files/reference/whitted.png project-files/ref
 - generate_terrain.py: makes the fractal landscape (with the diamond-square algorithm) and generates terrain.obj
 - check_chapter1.py: checks the 3 "It works when" points of Chapter 1 (same hit as brute force, Cornell room speed and image, terrain build time)
 - benchmark_bvh.py: the measurement 1 of the report (cost of a ray with brute force, median and sah, from 2000 to 500000 triangles)
+- final.py: the final frame (Chapter 5)
+   - separate_direct_and_bounced_light: solves the radiosity (Katerina's functions, visibility with my BVH) and keeps only the bounced light of every patch (total - direct)
+   - build_patch_scene: the room for the ray tracer, the diffuse triangles are replaced by the patches, mirror and glass stay, and patch_id says which patch every triangle is (-1 = mirror or glass)
+   - shade_final_hit: a copy of Elisavet's trace with no ambient, a diffuse patch gets direct light (soft shadows) + its bounced light
+   - render_final_kernel and render_final: draw every pixel (spp x spp rays) and join all the steps
+- run_final in render.py: the --mode final, it reads the options (of distributed and radiosity) and calls render_final
 
 Run my tests:
-py -m pytest tests/test_intersections.py tests/test_bvh.py -v
-   -> It should output **29 passed**
+py -m pytest tests/test_intersections.py tests/test_bvh.py tests/test_final.py -v
+   -> It should output **35 passed** 
+
+Make the final frame (takes about 45 seconds, the image is saved in output/final.png):
+py render.py project-files/scenes/cornell.json --mode final --spp 4 --jitter --light-samples 2 -o output/final.png
+   -> 4x4 rays per pixel with jitter and 2x2 light samples (the command of the handout), the patch size (0.6) and the tolerance (0.01) are the defaults. Add --stats to see the time
+
+Compare it with the reference (it should look like it but a pixel match is not needed):
+py tools/compare_images.py output/final.png project-files/reference/final.png
 
 Check Chapter 1 (takes about 1 minute): py benchmarks/check_chapter1.py
    -> For every check it prints the result and what the handout expects (for example: sah: about 5 million rays per second (expected: 2 to 5 million))

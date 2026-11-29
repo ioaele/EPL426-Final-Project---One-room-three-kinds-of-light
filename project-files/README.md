@@ -1,15 +1,3 @@
-# EPL426 Final Project · the project files
-
-This folder has only the files you cannot make yourselves. There is no starter code: you write the
-whole renderer, starting from your own code of Assignments 1 and 2. Read the handout first.
-
-- `scenes/`: the scene files of the project and the mesh `teapot.obj`. `terrain.json` loads
-  `terrain.obj`, which your fractal generator writes (Chapter 1).
-- `reference/`: images made by our solution, which your renderer must match or resemble. See
-  `reference/README.md` for the command behind each one.
-
-Copy both folders into your repository.
-
 # EPL426 Final Project — One room, three kinds of light
 University of Cyprus · Department of Computer Science  
 EPL426 — Computer Graphics
@@ -53,6 +41,7 @@ EPL426 — Computer Graphics
 │   ├── bvh_median.py          # (Eleni) BVH build, median split
 │   ├── bvh_sah.py             # (Eleni) BVH build, surface area heuristic
 │   ├── bvh_walk.py            # (Eleni) BVH walk: nearest hit, any hit (one ray or many rays - batch)
+│   ├── final.py               # (Eleni) the final frame: radiosity for the bounced light + ray tracing
 │   └── radiosity.py            # (Katerina) splits surfaces into patches,calculates light transfer between them,finds their final colours.
 │
 ├── tools/
@@ -61,19 +50,16 @@ EPL426 — Computer Graphics
 ├── tests/
 │   ├── test_intersections.py  # (Eleni) ray-triangle, ray-box and brute-force tests
 │   ├── test_bvh.py            # (Eleni) BVH build and BVH against brute force (median and SAH)
+│   ├── test_final.py          # (Eleni) final frame: bounced light, patch room, patch_id order, small image
 │   └── test_radiosity.py        # (Katerina) checks that the radiosity functions are calculated correctly.
 │
 ├── benchmarks/
 │   ├── check_chapter1.py      # (Eleni) the 3 "It works when" checks of Chapter 1
 │   ├── benchmark_bvh.py       # (Eleni) cost of a ray from 2000 to 500000 triangles (report measurement 1)
-│   └── benchmark_radiosity.py # (Katerina) measures how patch size, form-factor method and progressive shots affect radiosity accuracy and running time.
+│   └── benchmark_radiosity.py # (Katerina)
 │
 ├── pytest.ini                 # pytest settings
 │
-├── output/
-│
-└── report/
-    └── figures/
 ```
 
 ## Installation (only once)
@@ -127,7 +113,7 @@ py tools/compare_images.py project-files/reference/whitted.png project-files/ref
 
 ## Eleni part
 
-**My files:** in the renderer folder: intersections.py, bvh_median.py, bvh_sah.py and bvh_walk.py. In the tools folder: generate_terrain.py. My tests in the tests folder: test_intersections.py and test_bvh.py. In the benchmarks folder: check_chapter1.py and benchmark_bvh.py. I also made pytest.ini (so the tests can find the renderer and tools folders), the terrain file project-files/scenes/terrain.obj and our room project-files/scenes/my_scene.json.
+**My files:** in the renderer folder: intersections.py, bvh_median.py, bvh_sah.py and bvh_walk.py. In the tools folder: generate_terrain.py. My tests in the tests folder: test_intersections.py and test_bvh.py. In the benchmarks folder: check_chapter1.py and benchmark_bvh.py. For the final frame: renderer/final.py, tests/test_final.py, run_final and the "final" line of MODES in render.py, and one line in Elisavet's prepare_scene in raytracer.py (so patch_id follows the triangles). I also made pytest.ini (so the tests can find the renderer and tools folders), the terrain file project-files/scenes/terrain.obj and our room project-files/scenes/my_scene.json.
 
 **What they do:**
 - intersections.py: tests if a ray hits a triangle or a box, and the brute force (tests the ray against every triangle)
@@ -137,10 +123,23 @@ py tools/compare_images.py project-files/reference/whitted.png project-files/ref
 - generate_terrain.py: makes the fractal landscape (with the diamond-square algorithm) and generates terrain.obj
 - check_chapter1.py: checks the 3 "It works when" points of Chapter 1 (same hit as brute force, Cornell room speed and image, terrain build time)
 - benchmark_bvh.py: the measurement 1 of the report (cost of a ray with brute force, median and sah, from 2000 to 500000 triangles)
+- final.py: the final frame (Chapter 5)
+   - separate_direct_and_bounced_light: solves the radiosity (Katerina's functions, visibility with my BVH) and keeps only the bounced light of every patch (total - direct)
+   - build_patch_scene: the room for the ray tracer, the diffuse triangles are replaced by the patches, mirror and glass stay, and patch_id says which patch every triangle is (-1 = mirror or glass)
+   - shade_final_hit: a copy of Elisavet's trace with no ambient, a diffuse patch gets direct light (soft shadows) + its bounced light
+   - render_final_kernel and render_final: draw every pixel (spp x spp rays) and join all the steps
+- run_final in render.py: the --mode final, it reads the options (of distributed and radiosity) and calls render_final
 
 Run my tests:
-py -m pytest tests/test_intersections.py tests/test_bvh.py -v
-   -> It should output **29 passed**
+py -m pytest tests/test_intersections.py tests/test_bvh.py tests/test_final.py -v
+   -> It should output **35 passed** 
+
+Make the final frame (takes about 45 seconds, the image is saved in output/final.png):
+py render.py project-files/scenes/cornell.json --mode final --spp 4 --jitter --light-samples 2 -o output/final.png
+   -> 4x4 rays per pixel with jitter and 2x2 light samples (the command of the handout), the patch size (0.6) and the tolerance (0.01) are the defaults. Add --stats to see the time
+
+Compare it with the reference (it should look like it but a pixel match is not needed):
+py tools/compare_images.py output/final.png project-files/reference/final.png
 
 Check Chapter 1 (takes about 1 minute): py benchmarks/check_chapter1.py
    -> For every check it prints the result and what the handout expects (for example: sah: about 5 million rays per second (expected: 2 to 5 million))
@@ -165,7 +164,7 @@ My tests files in the *tests* folder: test_radiosity.py
 My benchmark in the *benchmarks* folders: benchmarks_radiosity.py
 
 **What they do**
-My module calculates the light that bounces between diffuse surfaces in the scene. Radiosity splits the diffuse surface into small triangles called 'patches' and each patch can receive light, reflect a part of it and send light to other patches. This creates the bounced light that a normal ray tracer doesn't calculate. If the scene has mirrors and glass, they remain in the scene and can block light between the patches but are not turned into patches, because radiosity can't handle specular reflection or refractor.
+My module calculates the light that bounces between diffuse surfaces in the scene. Radiosity splits the diffuse surface into small triagles called 'patches' and each patch can receive light, reflect a part of it and send light to other patches. This creates the bounced light that a normal ray tracer doesn't calculate. If the scene has mirrors and glass, they remain in the scene and can block light between the patches but are not turned into patches, because radiosity can't handle specular reflection or refractor.
 
 **Function description**
 
@@ -176,6 +175,7 @@ My module calculates the light that bounces between diffuse surfaces in the scen
 - compute_visibility(): Checks whether light can travel between two patches without being blocked.
 - compute_form_factor_disc(): Calculates the form factor between two patches using the small-disc formula.
 - compute_form_factor_rays(): Estimates form factors by shooting random rays from one patch and counting witch patches they hit.
+- ray_triangle_intersect(): Finds the distance where a ray hits a triangle.
 - solve_radiocity_full_matrix(): Solves radiosity using the full form factor matrix.
 - shoot_patch_light(): Sends the unshot light of one patch to all the other patches.
 - solve_radiosity_progressive(): repeatedly chooses the patch with the most unshot light ans sends the patches light to the others.
@@ -189,8 +189,3 @@ My module calculates the light that bounces between diffuse surfaces in the scen
 Run them with: *py -m pytest tests/test_radiosity.py -v*
 
 *Furnace test*: The Furnace scene ia a closed box where every surface emits *E=1* and reflects *0.5*. Because every patch sees only the inside of the box the form factors of each patch add up to 1. The radiosity equation equals to => *B=1+0.5B* and the expected result equals to *B=2*.
-
-**Benchmark**
-Run them with: *py benchmarks/benchmark_radiosity.py*
-
-The benchmark measures how patch size, the form-factor method and the number of progressive shots affect the radiosity result. It creates a closed box, splits its surfaces into patches, calculates the form factors and solves the radiosity. It measures the number of patches, the time for the form factors and solver, and the error from the expected furnace value *B=2*. It also saves a plot in *output/benchmark_radiosity.png*.
