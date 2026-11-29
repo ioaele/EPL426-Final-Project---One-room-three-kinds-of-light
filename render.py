@@ -2,8 +2,8 @@
 
     python render.py SCENE.json --mode MODE -o OUT.png [options]
 
-Modes implemented so far: whitted, distributed. The other modes (preview, radiosity,
-final) are added by their owners in the MODES table at the bottom.
+Modes implemented so far: whitted, distributed, final. The other modes (preview, radiosity)
+are added by their owners in the MODES table at the bottom.
 """
 import argparse
 import os
@@ -72,9 +72,32 @@ def run_raytracer(args, scene, stats):
     return img
 
 
+#(Eleni) the final frame (Chapter 5): radiosity for the bounced light + ray tracing for everything else
+#it takes the options of distributed (--spp,--jitter,--light-samples,--aperture,--focus,--shutter)
+#and of radiosity (--patch-size,--tolerance)
+def run_final(args,scene,stats):
+    from renderer.final import render_final
+
+    #the lens and motion blur options, like in the distributed mode (if not given the scene's camera stays the same)
+    if args.shutter:
+        shutter=tuple(args.shutter)
+    else:
+        shutter=None
+    scene["camera"]=C.apply_overrides(scene["camera"],args.aperture,args.focus,shutter)
+
+    #make the final frame and time it (for --stats)
+    start_time=time.perf_counter()
+    image=render_final(scene,args.spp,args.jitter,args.light_samples,
+                       args.patch_size,args.tolerance,args.seed,args.accel,args.max_depth)
+    stats["final frame"]=time.perf_counter()-start_time
+    stats["triangles"]=scene["v0"].shape[0] #the triangles of the room before the patches
+    return image
+
+
 MODES = {
     "whitted": run_raytracer,
     "distributed": run_raytracer,
+    "final": run_final, #(Eleni)
 }
 
 

@@ -73,6 +73,11 @@ def prepare_scene(scene, accel="sah"):
 
     g = {k: np.ascontiguousarray(scene[k][order]) for k in ("v0", "v1", "v2", "n0", "n1", "n2")}
     g["mat_id"] = np.ascontiguousarray(scene["material_id"][order]).astype(np.int64)
+    
+    #(Eleni)final frame: the patch number of every triangle in the same new order as the triangles
+    if "patch_id" in scene:
+        g["patch_id"]=scene["patch_id"][order]
+        
     ns = static_idx.shape[0]
 
     # static BVH
