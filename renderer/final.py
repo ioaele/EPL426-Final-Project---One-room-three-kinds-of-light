@@ -74,4 +74,50 @@ def separate_direct_and_bounced_light(scene,patch_size,tolerance):
     #a very small negative number can come out from rounding so we make it 0 
     bounced_light=np.maximum(bounced_light,0)
 
-    return patches,patch_material_ids,source_triangle_ids,bounced_light
+    return patches,patch_material_ids,source_triangle_ids,bounced_light,is_patch,normals
+
+
+
+
+def build_patch_scene(scene,patches,patch_material_ids,source_triangle_ids,is_patch,normals):
+
+    #the triangles that stay the same (mirror and glass) - is_patch=False
+    keep=is_patch==False
+
+    #the corners of the the patches and the mirror/glass triangles
+    new_v0=np.concatenate((patches[:,0],scene["v0"][keep]))
+    new_v1=np.concatenate((patches[:,1],scene["v1"][keep]))
+    new_v2=np.concatenate((patches[:,2],scene["v2"][keep]))
+
+    
+    #the normals from compute_patch_properties of the patches (one face normal) and the mirror/glass triangles
+    new_n0=np.concatenate((normals,scene["n0"][keep]))
+    new_n1=np.concatenate((normals,scene["n1"][keep]))
+    new_n2=np.concatenate((normals,scene["n2"][keep]))
+
+    #a patch takes the material and velocity of the triangle it came from (source_triangle_ids)
+    new_material_id=np.concatenate((patch_material_ids,scene["material_id"][keep]))
+    new_velocities=np.concatenate((scene["velocities"][source_triangle_ids],scene["velocities"][keep]))
+
+    #the patches get their own number (0,1...) 
+    patch_numbers=np.arange(len(patches))
+
+    #the mirror and glass triangles get -1 (not a patch)
+    number_of_kept=np.sum(is_patch==False) #how many mirror and glass triangles there are
+    kept_numbers=np.full(number_of_kept,-1) #-1 for each one of them
+
+    #concatenate the patches and the mirror and glass triangles patch ids 
+    patch_id=np.concatenate((patch_numbers,kept_numbers))
+   
+    new_scene=dict(scene) #a copy, so the original scene stays the same 
+    new_scene["v0"]=new_v0
+    new_scene["v1"]=new_v1
+    new_scene["v2"]=new_v2
+    new_scene["n0"]=new_n0
+    new_scene["n1"]=new_n1
+    new_scene["n2"]=new_n2
+    new_scene["material_id"]=new_material_id
+    new_scene["velocities"]=new_velocities
+    new_scene["patch_id"]=patch_id 
+ 
+    return new_scene
