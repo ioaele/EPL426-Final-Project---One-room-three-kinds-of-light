@@ -172,7 +172,7 @@ My module calculates the light that bounces between diffuse surfaces in the scen
 - triangle_properties(): Calculates and returns the centre, area and unit normal of a single triangle using its three vertices.
 - compute_patch_properties():Calculates and returns the centre, area and unit normal of every patch.
 - create_patches(): Splits diffuse surfeces into small triagular patches and stores theis material and source triagles IDs.
-- compute_visibility(): Checks whether light can travel between two patches without being blocked.
+- compute_visibility(): Checks whether light can travel between two patches witKMhout being blocked.
 - compute_form_factor_disc(): Calculates the form factor between two patches using the small-disc formula.
 - compute_form_factor_rays(): Estimates form factors by shooting random rays from one patch and counting witch patches they hit.
 - ray_triangle_intersect(): Finds the distance where a ray hits a triangle.

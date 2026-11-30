@@ -334,7 +334,7 @@ def render_final(scene,spp,jitter,light_samples,patch_size,tolerance,seed,accel,
     #1 the radiosity gives the bounced light of every patch
     patches,patch_material_ids,source_triangle_ids,bounced_light,is_patch,normals=separate_direct_and_bounced_light(scene,patch_size,tolerance)
 
-    #2the room made of patches (+ the mirror and glass triangles)
+    #2 the room made of patches (+ the mirror and glass triangles)
     patch_scene=build_patch_scene(scene,patches,patch_material_ids,source_triangle_ids,is_patch,normals)
 
     #Elisavet's prepare_scene: the bvh trees of the patch room (and patch_id in the same order as the triangles)

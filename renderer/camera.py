@@ -69,7 +69,13 @@ def load_camera(desc, width, height):
     # (Checked against reference/whitted.png: with COP = vrp the image is framed wrongly.)
     d = float(_get(desc, "d", "distance", default=1.0))
     if "vrp" in desc:
-        fwd = _unit(_get(desc, "vpn", "n", "direction", "dir"))
+        #(Eleni) terrain.json gives vrp and a target point instead of vpn:
+        #then the viewing direction is from vrp towards the target
+        if any(k in desc for k in ("vpn", "n", "direction", "dir")):
+            fwd = _unit(_get(desc, "vpn", "n", "direction", "dir"))
+        else:
+            vrp = np.asarray(desc["vrp"], dtype=np.float64)
+            fwd = _unit(np.asarray(_get(desc, "lookat", "look_at", "target", "to"), float) - vrp)
         cop = np.asarray(desc["vrp"], dtype=np.float64) - d * fwd
     else:
         cop = np.asarray(_get(desc, "cop", "eye", "position", "from"), dtype=np.float64)
