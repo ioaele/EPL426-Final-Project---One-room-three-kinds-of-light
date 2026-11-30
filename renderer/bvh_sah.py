@@ -68,13 +68,17 @@ def build_bvh_sah(v0, v1, v2):
         
         #sah parting
         N_BINS=12 #dozen bins=12
-        for p in range(e-s):
-            #in which bin does the triangle go in
-            b=int(N_BINS*(centre[node_triangles[p],axis]-min_center)/(max_center-min_center))
-            if b == N_BINS: 
-                b=N_BINS-1  #12->11 (0...11 bins
+        # for p in range(e-s):
+        #     #in which bin does the triangle go in
+        # b=int(N_BINS*(centre[node_triangles[p],axis]-min_center)/(max_center-min_center))
+        # if b == N_BINS: 
+        #  b=N_BINS-1  #12->11 (0...11 bins
             
-            bins[p]=b
+        # bins[p]=b
+        
+        #in which bin every triangle goes (for all the triangles of the node at once, not one by one: much faster)
+        bins=(N_BINS*(centre[node_triangles,axis]-min_center)/(max_center-min_center)).astype(np.int64)
+        bins=np.minimum(bins,N_BINS-1)  #the largest centre gives 12 -> 11 (bins 0...11)
             
         #try every cut between the bins: left=0..k right=k+1..N_BINS-1
         best_cost=np.inf
