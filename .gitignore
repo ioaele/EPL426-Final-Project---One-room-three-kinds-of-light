@@ -23,7 +23,5 @@ env/
 # Jupyter
 .ipynb_checkpoints/
 
-# Rendered images and measurements 
-output/
 
 
