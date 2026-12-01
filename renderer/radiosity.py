@@ -190,7 +190,7 @@ def compute_form_factor_disc(centre_i,normal_i,area_i,centre_j,normal_j,area_j,a
   if not compute_visibility(centre_i,normal_i,centre_j,normal_j,any_hit):
     return 0.0
   #Small-disc from factor formula.
-  form_factor=(area_j*cos_i*cos_j/(np.pi * distance*distance+area_j))
+  form_factor=(area_j*cos_i*cos_j/(np.pi * distance*distance))
 
   #A form factor can't be larger than 1.
   return form_factor
@@ -499,7 +499,7 @@ def subdivide_patches(patch_vertices,patch_material_ids,source_triangle_ids,spli
   #Convert the mask to a boolean array.
   split_mask=np.asarray(split_mask,dtype=bool)
   #Check that each patch has a mask value.
-  if split_mask.shape!=(len(patch_vertices)):
+  if split_mask.shape!=(len(patch_vertices),):
     raise ValueError("split_mask should have one value per patch")
 
   #Store the new patches and their IDs.
