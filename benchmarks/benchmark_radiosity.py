@@ -184,8 +184,20 @@ def run_benchmark(patch_size,form_factor_method,shots,ray_count=64):
   solver_start_time=time.perf_counter()
 
   #Solve radiosity with the full matrix.
-  radiosity=solve_radiosity_full_matrix(emissions,reflectances,areas,form_factors)
+  #radiosity=solve_radiosity_full_matrix(emissions,reflectances,areas,form_factors)
 
+  #Solve radiosity with the chosen solver.
+  if shots is None:
+    #Solve radiosity with the full matrix.
+    radiosity=solve_radiosity_full_matrix(emissions,reflectances,areas,form_factors)
+  else:
+    #Return one form-factor row for the progressive solver.
+    def compute_form_factor_row(patch_index):
+      return form_factors[patch_index]
+
+    #Solve radiosity with progressive refinement.
+    radiosity=solve_radiosity_progressive(emissions,reflectances,areas,compute_form_factor_row,tolerance=0.0,max_shots=shots)
+  
   #Calculate the solver time.
   solver_time=time.perf_counter()-solver_start_time
 
@@ -194,29 +206,31 @@ def run_benchmark(patch_size,form_factor_method,shots,ray_count=64):
 
   #Return the benchmark result.
   return {
-    "patch_size":patch_size,
-    "form_factor_method":form_factor_method,
-    "shots":shots,
-    "patch_count":patch_count,
-    "form_factor_time":form_factor_time,
-    "solver_time":solver_time,
-    "error":error
+      "patch_size":patch_size,
+      "form_factor_method":form_factor_method,
+      "shots":shots,
+      "patch_count":patch_count,
+      "form_factor_time":form_factor_time,
+      "solver_time":solver_time,
+      "error":error
   }
 
-#Runs all benchmarks and saves a plot.
+#Runs all benchmarks and saves a table and a plot.
 def benchmark_radiosity():
-  #Patch sizes to test.
-  patch_sizes=[0.5,0.25,0.125]
+  #Create the output folder.
+  os.makedirs("output",exist_ok=True)
 
-  #Store the results.
+  #Store every benchmark result.
   results=[]
 
-  #Test every patch size.
+  #Patch sizes for the first measurement.
+  patch_sizes=[0.5,0.25,0.125]
+
+  #Measure the effect of patch size using disc form factors.
   for patch_size in patch_sizes:
-    result=run_benchmark(patch_size,"disc",shots=0)
+    result=run_benchmark(patch_size,"disc",shots=None)
     results.append(result)
 
-    #Print the result.
     print(
       f"patch_size={patch_size}, "
       f"patches={result['patch_count']}, "
@@ -225,21 +239,71 @@ def benchmark_radiosity():
       f"error={result['error']:.4f}"
     )
 
-  #Get the patch counts and errors.
-  patch_counts=[result["patch_count"] for result in results]
-  errors=[result["error"] for result in results]
+  #Use one patch size for the other measurements.
+  patch_size=0.25
 
-  #Create a plot of error against patch count.
+  #Measure the effect of the form-factor method.
+  #The ray method needs nearest_hit and triangle_to_patch from the renderer.
+  #result=run_benchmark(patch_size,"rays",shots=None,ray_count=256)
+  #results.append(result)
+
+  #Number of progressive shots to test.
+  shot_counts=[1,5,10,25,50,100]
+
+  #Measure the effect of progressive shots.
+  for shots in shot_counts:
+    result=run_benchmark(patch_size,"disc",shots=shots)
+    results.append(result)
+
+    print(
+      f"shots={shots}, "
+      f"solver={result['solver_time']:.3f}s, "
+      f"error={result['error']:.4f}"
+    )
+
+  #Create a CSV table with all results.
+  with open("output/benchmark_radiosity.csv","w") as file:
+    file.write("patch_size,form_factor_method,shots,patch_count,form_factor_time,solver_time,error\n")
+
+    for result in results:
+      file.write(
+        f"{result['patch_size']},"
+        f"{result['form_factor_method']},"
+        f"{result['shots']},"
+        f"{result['patch_count']},"
+        f"{result['form_factor_time']:.6f},"
+        f"{result['solver_time']:.6f},"
+        f"{result['error']:.6f}\n"
+      )
+
+  #Create a plot for the patch-size results.
+  patch_counts=[result["patch_count"] for result in results[:len(patch_sizes)]]
+  patch_errors=[result["error"] for result in results[:len(patch_sizes)]]
+
   plt.figure()
-  plt.plot(patch_counts,errors,marker="o")
+  plt.plot(patch_counts,patch_errors,marker="o")
   plt.xlabel("Number of patches")
-  plt.ylabel("Mean absolute error from 2")
+  plt.ylabel("Mean absolute error from B = 2")
   plt.title("Radiosity accuracy against patch count")
   plt.grid(True)
-  plt.savefig("output/benchmark_radiosity.png",dpi=150)
+  plt.savefig("output/benchmark_patch_size.png",dpi=150)
   plt.close()
 
-  #Return the results.
+  #Create a plot for the progressive-shot results.
+  shot_results=results[len(patch_sizes):]
+  shots=[result["shots"] for result in shot_results]
+  shot_errors=[result["error"] for result in shot_results]
+
+  plt.figure()
+  plt.plot(shots,shot_errors,marker="o")
+  plt.xlabel("Number of progressive shots")
+  plt.ylabel("Mean absolute error from B = 2")
+  plt.title("Radiosity accuracy against progressive shots")
+  plt.grid(True)
+  plt.savefig("output/benchmark_shots.png",dpi=150)
+  plt.close()
+
+  #Return all benchmark results.
   return results
 
 #Run the benchmark when this file is executed.
