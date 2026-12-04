@@ -295,7 +295,7 @@ def test_compute_ambient_term():
 #Test the furnace scene.
 def test_furnace():
   #Create a closed box with small patches.
-  box_patches=create_box_patches(patch_size=0.25)
+  box_patches=create_box_patches(patch_size=0.1)
   patch_vertices=box_patches[0]
   #Calculate the patch properties.
   centres,areas,normals=compute_patch_properties(patch_vertices)
