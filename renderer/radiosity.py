@@ -332,7 +332,7 @@ def solve_radiosity_full_matrix(emissions,reflectances,areas,form_factors,iterat
   #repeat the radiosity equatoin.
   for iteration in range(iterations):
     #Calculate incoming light for every patch.
-    incoming=(form_factors.T @ (radiosity * areas[:, None])) / areas[:, None]
+    incoming=form_factors.T @ radiosity
     #Add emitted light and reflected incoming light.
     new_radiosity=emissions+reflectances*incoming
     #Find the largest change from the last step
