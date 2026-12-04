@@ -102,7 +102,7 @@ def create_box_triangles():
   #Convert triangles to a numpy array.
   triangles=np.asarray(triangles,dtype=np.float64)
   #Point all box normals inward.
-  flip_ids=[0,1,6,7,8,9]
+  flip_ids=[0, 1, 6, 7, 10, 11]
   triangles[flip_ids]=triangles[flip_ids][:,[0,2,1],:]
 
   #Return the triangles.
