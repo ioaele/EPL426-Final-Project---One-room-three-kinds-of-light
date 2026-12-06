@@ -94,22 +94,35 @@ Each member contributes:
 - Rendered images and known limitations.
 
 ## Elisabeth part
+## Elisavet part
 
-**My files:** in the renderer file are image,camera,light,materials,shading and vecmath.py (all of them are .py btw) in tools folder my files are compare_images.py and the test i made in tests folder is test_photograph_basics.py
+**My files:** in the renderer folder: camera.py, lights.py, materials.py, shading.py, image.py, vecmath.py and raytracer.py. In the tools folder: compare_images.py. My tests in the tests folder: test_photograph_basics.py and test_raytracer.py. In the benchmarks folder: benchmark_noise.py. I also wrote the first render.py (the whitted and distributed modes); Charalambia finished it.
 
-- To see how they work you need to check ur python version with : 
-py --version (if u dont have it installed it)
-- then type **ONLY ONCE** :
-py -m pip install numpy numba pillow pytest (do not install SciPy)
+**What they do:**
+- materials.py, lights.py: turn the materials and lights of the scene into flat arrays for Numba
+- camera.py: loads the camera (the eye is d behind vrp) and makes the camera rays: pixel samples, lens rays (depth of field) and ray times (motion blur)
+- shading.py: the shading model of Appendix C, shared by the preview and the ray tracer
+- raytracer.py: the Whitted and distributed ray tracer, a loop over a stack of rays, with soft shadows (direct_light_with_soft_shadows), glossy reflection, depth of field and motion blur
+- image.py: saves PNGs with the rule of Appendix C (clip, gamma 2.2, 8 bits)
+- vecmath.py: dot3, our own dot product (np.dot needs SciPy inside Numba)
+- compare_images.py: compares two PNGs (MATCH if fewer than 1% of pixels differ by more than 0.05)
+- benchmark_noise.py: measurement 3 of the report (noise against rays per pixel, with and without jitter)
 
-- now to run the tests do :
-py -m pytest tests/test_photograph_basics.py -v
+Run my tests:
+py -m pytest tests/test_photograph_basics.py tests/test_raytracer.py -v
+   -> It should output **16 passed**
 
-- if the last line says **11 passed** u are all good
-- Compare an image with a reference
-py tools/compare_images.py project-files/reference/whitted.png project-files/reference/whitted.png
-- It should say **MATCH** (fewer than 1% of the pixels differ) add `--save-diff diff.png` at the end to see the different pixels in red LIKE:
-py tools/compare_images.py project-files/reference/whitted.png project-files/reference/whitted.png --save-diff diff.png
+Make the Whitted image and compare it with the reference:
+py render.py project-files/scenes/cornell.json --mode whitted -o output/whitted.png
+py tools/compare_images.py output/whitted.png project-files/reference/whitted.png
+   -> It should say **MATCH**. Add --max-depth 0 and compare with whitted_depth0.png the same way.
+
+Make the photograph (about 8 seconds):
+py render.py project-files/scenes/cornell.json --mode distributed --spp 4 --jitter --light-samples 2 -o output/photo.png
+   -> add --aperture 0.25 --focus 8 for depth of field, and --shutter 0 1 for motion blur
+
+Measurement 3 (about 2 minutes, writes output/benchmark_noise.csv and output/benchmark_noise.png):
+py benchmarks/benchmark_noise.py
 
 ## Eleni part
 
