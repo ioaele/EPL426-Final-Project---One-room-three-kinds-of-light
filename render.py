@@ -244,10 +244,13 @@ def radiosityMode(args, scene, stats):
     )
     stats["radiosity solve"]=time.perf_counter() - t0
 
+    black_cols=np.zeros((len(non_patch_tris), 3, 3), dtype=np.float64)
     def rasterize_colours(p_verts, corner_cols, cam):
+        all_verts = np.concatenate((p_verts, non_patch_tris), axis=0) if len(non_patch_tris) > 0 else p_verts
+        all_cols = np.concatenate((corner_cols, black_cols), axis=0) if len(non_patch_tris) > 0 else corner_cols
         return _rasterize_radiosity_kernel(
-            p_verts,
-            corner_cols,
+            all_verts,
+            all_cols,
             cam,
             int(scene["width"]),
             int(scene["height"]),
