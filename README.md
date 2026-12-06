@@ -43,7 +43,14 @@ EPL426 — Computer Graphics
 │   ├── bvh_sah.py             # (Eleni) BVH build, surface area heuristic
 │   ├── bvh_walk.py            # (Eleni) BVH walk: nearest hit, any hit (one ray or many rays - batch)
 │   ├── final.py               # (Eleni) the final frame: radiosity for the bounced light + ray tracing
-│   └── radiosity.py            # (Katerina) splits surfaces into patches,calculates light transfer between them,finds their final colours.
+│   └── radiosity.py           # (Katerina) splits surfaces into patches,calculates light transfer between them,finds their final colours
+│   ├── materials.py           # (Elisavet) materials of the scene as a flat array for Numba (defaults, checker)
+│   ├── lights.py              # (Elisavet) point, directional, spot and area lights as a flat array for Numba
+│   ├── camera.py              # (Elisavet) the camera (eye d behind vrp) and camera rays: pixel samples, lens, shutter time
+│   ├── shading.py             # (Elisavet) the shading model of Appendix C, shared by the preview and the ray tracer
+│   ├── raytracer.py           # (Elisavet) Whitted and distributed ray tracer: stack loop, soft shadows, glossy, depth of field, motion blur
+│   ├── image.py               # (Elisavet) saves PNGs with the rule of Appendix C (clip, gamma 2.2, 8 bits)
+│   ├── vecmath.py             # (Elisavet) dot3, our own dot product (np.dot needs SciPy inside Numba)
 │   └── loadingObjects.py      # (Charalambia) Extracting and saving the needed data of an .obj file.
 │   └── transformations.py     # (Charalambia) Matrix Transformations.
 │   └── geometry.py            # (Charalambia) Compute normals.
@@ -56,18 +63,22 @@ EPL426 — Computer Graphics
 │
 ├── tools/
 │   └── generate_terrain.py    # (Eleni) diamond-square terrain -> scenes/terrain.obj
+│   └── compare_images.py      # (Elisavet) compares two PNGs: MATCH if fewer than 1% of pixels differ by more than 0.05
 │
 ├── tests/
 │   ├── test_intersections.py  # (Eleni) ray-triangle, ray-box and brute-force tests
 │   ├── test_bvh.py            # (Eleni) BVH build and BVH against brute force (median and SAH)
 │   ├── test_final.py          # (Eleni) final frame: bounced light, patch room, patch_id order, small image
-│   └── test_radiosity.py        # (Katerina) checks that the radiosity functions are calculated correctly.
+│   └── test_radiosity.py      # (Katerina) checks that the radiosity functions are calculated correctly.
+│   ├── test_photograph_basics.py # (Elisavet) image, materials, lights, shading and camera (11 tests)
+│   ├── test_raytracer.py      # (Elisavet) Whitted references, moving ball, glossy, noise (5 tests)
 │   └── test_shadowMaps.py     # (Charalambia) Maps speed and image accuracy against raytraced shadows across map sizes, biases, and PCF filters.
 │
 ├── benchmarks/
 │   ├── check_chapter1.py      # (Eleni) the 3 "It works when" checks of Chapter 1
 │   ├── benchmark_bvh.py       # (Eleni) cost of a ray from 2000 to 500000 triangles (report measurement 1)
 │   └── benchmark_radiosity.py # (Katerina) creates a furnace box, runs the patch-size and progressive-shot measurements, and saves a CSV table and two plots in the output folder.
+│   ├── benchmark_noise.py     # (Elisavet) noise against rays per pixel, with and without jitter (report measurement 3)
 │
 ├── pytest.ini                 # pytest settings
 │
