@@ -56,7 +56,7 @@ EPL426 — Computer Graphics
 ├── benchmarks/
 │   ├── check_chapter1.py      # (Eleni) the 3 "It works when" checks of Chapter 1
 │   ├── benchmark_bvh.py       # (Eleni) cost of a ray from 2000 to 500000 triangles (report measurement 1)
-│   └── benchmark_radiosity.py # (Katerina)
+│   └── benchmark_radiosity.py # (Katerina) creates a furnace box, runs the patch-size and progressive-shot measurements, and saves a CSV table and two plots in the output folder.
 │
 ├── pytest.ini                 # pytest settings
 │
