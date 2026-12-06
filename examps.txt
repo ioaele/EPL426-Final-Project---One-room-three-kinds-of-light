@@ -1,0 +1,15 @@
+#What we ran to create the images.
+#preview
+python render.py project-files/scenes/spotlight.json --mode preview --shadows map --map-size 1024 --bias 0.14 --pcf 3 -o output/rPreview.png --stats
+
+#whitted
+python render.py project-files/scenes/cornell.json --mode whitted --accel sah -o output/rWhitted.png --stats
+
+#distributed
+python render.py project-files/scenes/cornell.json --mode distributed --spp 4 --jitter --light-samples 2 --accel sah -o output/rDistributed.png --stats
+
+#radiosity
+python render.py project-files/scenes/cornell.json --mode radiosity --output/rRadiosity.png --stats
+
+#final:
+python render.py project-files/scenes/cornell.json --mode final --spp 4 --jitter --light-samples 2 -o out_final.png --stats
