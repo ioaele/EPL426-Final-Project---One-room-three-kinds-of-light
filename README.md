@@ -212,6 +212,3 @@ Furnace test: The Furnace scene ia a closed box where every surface emits E=1 an
 Benchmark Run it with: python -m benchmarks.benchmark_radiosity
 
 benchmark_radiosity.py: Measures how patch size, form-factor method and progressive shots affect radiosity accuracy and running time. It tests different patch sizes, calculates the form factors, solves radiosity with the full matrix solver and measures the error from the expected furnace result. It also tests the progressive solver with different numbers of shots and saves a plot showing how the error changes with the number of patches in output/benchmark_radiosity.png.
-
-
-<img width="451" height="694" alt="image" src="https://github.com/user-attachments/assets/12e7893c-8959-4fc1-b032-7604b2cc35e3" />
