@@ -239,7 +239,7 @@ def rasterise(v0, v1, v2, n0, n1, n2, matIds, mats, lights, camera, width, heigh
                 dm, lc=renShMap(v0, v1, v2, matIds, mats, lights[k], mapSize=map_size)
                 depMaps[k]=dm
                 liCams[k]=lc
-    zbuf, triBuf, posBuf, normBuf=rasteriseOpaque(rv0, rv1, rv2, rn0, rn1, rn2, rmatIds, mats, camera, width, height)
+    zbuf, triBuf, posBuf, normBuf=reasteriseOpaque(rv0, rv1, rv2, rn0, rn1, rn2, rmatIds, mats, camera, width, height)
     opMask=mats[matIds, Mat.ALPHA]>=1.0
     opInd=np.nonzero(opMask)[0]
     opMap=np.full(len(v0), -1, dtype=np.int64)
