@@ -18,6 +18,16 @@ EPL426 — Computer Graphics
 ├── README.md
 ├── render.py # The main file you run to generate an image.
 │
+├── output/
+│   ├── benchmark_bvh.csv (Eleni)
+│   ├── benchmark_patch_size.png (Katerina)
+│   ├── benckmark_radiosity.csv (Katerina)
+│   ├── benchmark_shots.png (Katerina)
+│   ├── distributed.png (Eleni)
+│   ├── final.png (Eleni)
+│   ├── my_scene.png (Eleni)
+│   ├── terrain.png (Eleni)
+│ 
 ├── project-files
 │ ├── reference/
 │ │   ├── spotlight_rays.png
