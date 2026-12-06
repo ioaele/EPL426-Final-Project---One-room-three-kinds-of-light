@@ -6,6 +6,7 @@ from . import lights as Li
 from . import materials as Mat
 from .bvh_walk import bvh_any_hit
 from .shading import EPS_PREVIEW, light_direction, unit
+from .vecmath import dot3
 
 
 def projVerts(pts, mShw, offset, n):
