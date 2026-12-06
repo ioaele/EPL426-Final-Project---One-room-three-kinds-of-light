@@ -27,7 +27,12 @@ EPL426 — Computer Graphics
 │   ├── final.png (Eleni)
 │   ├── my_scene.png (Eleni)
 │   ├── terrain.png (Eleni)
-│ 
+│   ├── rDistributed.png (Charalambia)
+│   ├── rFinal.png (Charalambia)
+│   ├── rPreview.png (Charalambia)
+│   ├── rRadiosity.png (Charalambia)
+│   ├── rWhitted.png (Charalambia)
+│
 ├── project-files
 │ ├── reference/
 │ │   ├── spotlight_rays.png
