@@ -167,6 +167,7 @@ If you change intersections.py, delete the numba cache first (numba does not not
 rm renderer/__pycache__/*.nbi renderer/__pycache__/*.nbc
 
 
+
 ## Katerina Part
 **My files** :
 
@@ -174,7 +175,7 @@ In the *renderer* folder: radiosity.py
 
 My tests files in the *tests* folder: test_radiosity.py 
 
-My benchmark in the *benchmarks* folders: benchmarks_radiosity.py
+My benchmark in the *benchmarks* folders: benchmark_radiosity.py
 
 **What they do**
 My module calculates the light that bounces between diffuse surfaces in the scene. Radiosity splits the diffuse surface into small triagles called 'patches' and each patch can receive light, reflect a part of it and send light to other patches. This creates the bounced light that a normal ray tracer doesn't calculate. If the scene has mirrors and glass, they remain in the scene and can block light between the patches but are not turned into patches, because radiosity can't handle specular reflection or refractor.
@@ -185,10 +186,9 @@ My module calculates the light that bounces between diffuse surfaces in the scen
 - triangle_properties(): Calculates and returns the centre, area and unit normal of a single triangle using its three vertices.
 - compute_patch_properties():Calculates and returns the centre, area and unit normal of every patch.
 - create_patches(): Splits diffuse surfeces into small triagular patches and stores theis material and source triagles IDs.
-- compute_visibility(): Checks whether light can travel between two patches without being blocked.
+- compute_visibility(): Checks whether light can travel between two patches witKMhout being blocked.
 - compute_form_factor_disc(): Calculates the form factor between two patches using the small-disc formula.
 - compute_form_factor_rays(): Estimates form factors by shooting random rays from one patch and counting witch patches they hit.
-- ray_triangle_intersect(): Finds the distance where a ray hits a triangle.
 - solve_radiocity_full_matrix(): Solves radiosity using the full form factor matrix.
 - shoot_patch_light(): Sends the unshot light of one patch to all the other patches.
 - solve_radiosity_progressive(): repeatedly chooses the patch with the most unshot light ans sends the patches light to the others.
@@ -198,7 +198,14 @@ My module calculates the light that bounces between diffuse surfaces in the scen
 - compute_patch_vertex_radiosity(): Calculate radiosity at each patch corner.
 - render_radiosity(): Displays radiosity using the rasteriser.
 
-**Tests**
-Run them with: *py -m pytest tests/test_radiosity.py -v*
+**Install and run**
+*pip install -r requirements.txt*
 
-*Furnace test*: The Furnace scene ia a closed box where every surface emits *E=1* and reflects *0.5*. Because every patch sees only the inside of the box the form factors of each patch add up to 1. The radiosity equation equals to => *B=1+0.5B* and the expected result equals to *B=2*.
+**Tests**
+Tests Run them with: python -m pytest tests/test_radiosity.py -v
+
+Furnace test: The Furnace scene ia a closed box where every surface emits E=1 and reflects 0.5. Because every patch sees only the inside of the box the form factors of each patch add up to 1. The radiosity equation equals to => B=1+0.5B and the expected result equals to B=2.
+
+Benchmark Run it with: python -m benchmarks.benchmark_radiosity
+
+benchmark_radiosity.py: Measures how patch size, form-factor method and progressive shots affect radiosity accuracy and running time. It tests different patch sizes, calculates the form factors, solves radiosity with the full matrix solver and measures the error from the expected furnace result. It also tests the progressive solver with different numbers of shots and saves a plot showing how the error changes with the number of patches in output/benchmark_radiosity.png.
