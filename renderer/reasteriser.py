@@ -123,8 +123,8 @@ def shadeOpaqueBuffer(img, zbuf, triBuf, posBuf, normBuf, matIds, mats, lights, 
                 elif(shawMod==1):
                     vis[k]=shawRay(p, n, lights[k], v0, v1, v2, nodeMin, nodeMax, left, right, start, count, trigOrder)
                 elif(shawMod==2):
-                    if(liType==Li.SPOT):
-                        vis[k]=shwTstMap(p, n, lights[k], depMaps[k], liCams[k], bias=bias, pcf=pcf)
+                    if(liType==Li.SPOT or liType==Li.DIRECTIONAL or liType==Li.POINT):
+                        vis[k]=shwTstMap(p, n, lights[k], depMaps[k], liCams[k], bias, pcf)
                     else:
                         vis[k]=shawRay(p, n, lights[k], v0, v1, v2, nodeMin, nodeMax, left, right, start, count, trigOrder)
                 else:
@@ -233,9 +233,10 @@ def rasterise(v0, v1, v2, n0, n1, n2, matIds, mats, lights, camera, width, heigh
     depMaps=np.zeros((max(numLights, 1), map_size, map_size), dtype=np.float64)
     liCams=np.zeros((max(numLights, 1), 17), dtype=np.float64)
     shawMod={"none": 0, "rays": 1, "map": 2, "planar": 3}.get(shadows, 2)
-    if shawMod==2:
+    if(shawMod==2):
         for k in range(numLights):
-            if int(lights[k, Li.TYPE])==Li.SPOT:
+            liType=int(lights[k, Li.TYPE])
+            if(liType in (Li.SPOT, Li.DIRECTIONAL, Li.POINT)):
                 dm, lc=renShMap(v0, v1, v2, matIds, mats, lights[k], mapSize=map_size)
                 depMaps[k]=dm
                 liCams[k]=lc
@@ -253,7 +254,14 @@ def rasterise(v0, v1, v2, n0, n1, n2, matIds, mats, lights, camera, width, heigh
         shawMod, opV0, opV1, opV2, nodeMin, nodeMax, left, right, start, count, opTrigOrder,
         depMaps, liCams, float(bias), int(pcf)
     )
-    if shawMod==3:
-        img=renderTransp(img, zbuf, rv0, rv1, rv2, rn0, rn1, rn2, rmatIds, mats, lights, Ia, camera, method=transparency, seed=seed)
-    stats={"total_tris": totalTris, "culled_frustum": culledFrustum, "culled_backface": culledBackface,}
+    if shawMod==3 and len(opV0)>0:
+        planeN, planeD=findFloorPl(opV0, opV1, opV2)
+        shadowColor=np.asarray(Ia, dtype=np.float64)*0.25
+        for k in range(numLights):
+            if int(lights[k, Li.TYPE])!=Li.AREA:
+                sv0, sv1, sv2, _=projectedShadow(opV0, opV1, opV2, lights[k], planeN, planeD)
+                if len(sv0)>0:
+                    img=rastProjShaw(img, zbuf, sv0, sv1, sv2, camera, shadowColor)
+    img=renderTransp(img, zbuf, rv0, rv1, rv2, rn0, rn1, rn2, rmatIds, mats, lights, Ia, camera, method=transparency, seed=seed)
+    stats={"total_tris":totalTris, "culled_frustum":culledFrustum, "culled_backface":culledBackface}
     return img, stats
