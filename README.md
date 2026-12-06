@@ -18,23 +18,24 @@ EPL426 — Computer Graphics
 ├── README.md
 ├── render.py # The main file you run to generate an image.
 │
-├── reference/
-│ ├── spotlight_rays.png
-│ ├── glass_abuffer.png
-│ ├── whitted.png
-│ ├── whitted_depth0.png
-│ ├── soft_reference.npy
-│ ├── radiosity.png
-│ └── final.png
+├── project-files
+│ ├── reference/
+│ │   ├── spotlight_rays.png
+│ │   ├── glass_abuffer.png
+│ │   ├── whitted.png
+│ │   ├── whitted_depth0.png
+│ │   ├── soft_reference.npy
+│ │   ├── radiosity.png
+│ │   └── final.png
 |
 ├── scenes/
-│   ├── cornell.json
-│   ├── furnace.json
-│   ├── glass_panes.json
-│   ├── spotlight.json
-│   ├── terrain.json
-│   ├── terrain.obj            # (Eleni) made by tools/generate_terrain.py
-│   └── teapot.obj
+│   │   ├── cornell.json
+│   │   ├── furnace.json
+│   │   ├── glass_panes.json
+│   │   ├── spotlight.json
+│   │   ├── terrain.json
+│   │   ├── terrain.obj            # (Eleni) made by tools/generate_terrain.py
+│   │   └── teapot.obj
 │
 ├── renderer/
 │   ├── intersections.py       # (Eleni) ray-triangle, ray-box, brute-force nearest/any hit (one ray or many rays - batch)
@@ -199,7 +200,9 @@ My module calculates the light that bounces between diffuse surfaces in the scen
 - render_radiosity(): Displays radiosity using the rasteriser.
 
 **Install and run**
-*pip install -r requirements.txt*
+*python -m pip install numpy matplotlib pytest*
+*pip install numba*
+*pip install -r requirements.txt*   
 
 **Tests**
 Tests Run them with: python -m pytest tests/test_radiosity.py -v
@@ -209,3 +212,5 @@ Furnace test: The Furnace scene ia a closed box where every surface emits E=1 an
 Benchmark Run it with: python -m benchmarks.benchmark_radiosity
 
 benchmark_radiosity.py: Measures how patch size, form-factor method and progressive shots affect radiosity accuracy and running time. It tests different patch sizes, calculates the form factors, solves radiosity with the full matrix solver and measures the error from the expected furnace result. It also tests the progressive solver with different numbers of shots and saves a plot showing how the error changes with the number of patches in output/benchmark_radiosity.png.
+
+
