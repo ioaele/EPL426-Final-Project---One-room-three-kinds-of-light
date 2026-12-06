@@ -7,6 +7,8 @@ from . import materials as Mat
 from .bvh_walk import bvh_any_hit
 from .shading import EPS_PREVIEW, light_direction, unit
 from .vecmath import dot3
+from .intersections import brute_force_any_hit
+
 
 
 def projVerts(pts, mShw, offset, n):
@@ -289,7 +291,8 @@ def shawRay(p, n, lightR, v0, v1, v2, minNode, maxNode, left, right, start, coun
         liDir=lig/dist
         tmax=dist-1e-4
     if(len(minNode)==0):
-        return 1.0
+        hit=brute_force_any_hit(origin, liDir, v0, v1, v2, 0.0, tmax)
+        return 0.0 if hit else 1.0
     blocked=bvh_any_hit(origin, liDir, v0, v1, v2, 0.0, tmax, minNode, maxNode, left, right, start, count, trigOrder)
     
     return 0.0 if blocked else 1.0
