@@ -6,7 +6,6 @@ from . import lights as Li
 from . import materials as Mat
 from .bvh_walk import bvh_any_hit
 from .shading import EPS_PREVIEW, light_direction, unit
-from .vecmath import cross3, dot3
 
 
 def projVerts(pts, mShw, offset, n):
@@ -27,12 +26,12 @@ def projectedShadow(v0, v1, v2, lightR, planeN, planeD, offset=1e-3):
     liType=int(lightR[Li.TYPE])
     if(liType==Li.DIRECTIONAL):
         liDir=lightR[Li.DIRECTION:Li.DIRECTION+3]
-        liHom=np.asarray([liDir, liDir, liDir, 0.0], dtype=np.float64)
+        liHom=np.asarray([liDir[0], liDir[1], liDir[2], 0.0], dtype=np.float64)
     else:
         liPos=lightR[Li.POSITION:Li.POSITION+3]
-        liHom=np.asarray([liPos, liPos, liPos, 1.0], dtype=np.float64)
+        liHom=np.asarray([liPos[0], liPos[1], liPos[2], 1.0], dtype=np.float64)
     
-    pPl=np.array([n, n, n, d], dtype=np.float64)
+    pPl=np.array([n[0], n[1], n[2], d], dtype=np.float64)
     nl=float(np.dot(pPl, liHom))
     if(abs(nl)<1e-12):
         empty=np.zeros((0, 3), dtype=np.float64)
